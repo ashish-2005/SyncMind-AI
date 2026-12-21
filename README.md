@@ -2,7 +2,7 @@
 
 **Project and task management for teams working across multiple workspaces**
 
-[Ashish Chaubey](https://github.com/ashish-2005) · B.Tech Computer Science, ABES Engineering College · Class of 2027
+[Ashish Chaubey](https://github.com/ashish-2005) · B.Tech Computer Science, ABES Engineering College
 
 [Features](#features) · [Engineering highlights](#engineering-highlights) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification) · [Roadmap](#roadmap)
 
@@ -20,29 +20,32 @@ SyncMind AI helps a team answer three questions before a stand-up. Who owns each
 | Find work | Search and filter tasks by status, priority or assignee and browse results by page. |
 | Review progress | Compare total, completed and overdue task counts on the dashboard. |
 
-## Engineering highlights
+ ## Engineering Highlights
 
-I adapted [TeamSync by TechWithEmma](https://github.com/TechWithEmmaYT/Advanced-MERN-B2B-Teams-Project-Management-Saas) for this project. My changes focused on authentication, type safety, data validation and development tooling.
+ ## Engineering Highlights
 
-### Session management
+SyncMind AI combines session-based authentication, role-based access control, type-safe database operations, and schema-based validation to support collaborative project management.
 
-I upgraded Passport from 0.5.3 to 0.7.0 and moved session storage from `cookie-session` to `express-session`. The browser now holds a session ID and the server stores the session data. I also updated the logout handler to wait for session cleanup before returning a success response.
+ 
+
+### Session Management
+
+The application uses Passport.js and Express Session for authentication and server-side session management. A session ID is stored in the browser cookie, while session data is maintained on the server. Protected routes verify user authentication before granting access. The logout process clears the active session to prevent unauthorized reuse.
 
 [Server configuration](backend/src/index.ts) · [Authentication controller](backend/src/controllers/auth.controller.ts)
 
-### Database and type safety
+### Database and Type Safety
 
-Upgrading Mongoose from 8 to 9 exposed a mismatch in the login query. The service accepted any string for the authentication provider, but the account model accepted only four values. I used `as const` to preserve the provider names and `ProviderEnumType` to restrict the service input. The query then passed the backend type check with strict checking enabled.
+The application uses MongoDB Atlas with Mongoose for data modeling, schema validation, and database operations. TypeScript provides strict type checking across authentication services and database models. Authentication providers are defined using `as const` and `ProviderEnumType` to ensure type-safe database queries.
 
-I also converted the password-hashing hook to async middleware and made the refresh token optional so the JSON transform could omit it from responses.
+Asynchronous Mongoose middleware handles password hashing using bcrypt before storing user credentials. JSON transformations exclude sensitive fields such as refresh tokens from API responses.
 
 [Provider definitions](backend/src/enums/account-provider.enum.ts) · [Login service](backend/src/services/auth.service.ts) · [User model](backend/src/models/user.model.ts) · [Account model](backend/src/models/account.model.ts)
+### Data Validation and Development Tooling
 
-### Validation and dependency upgrades
+The application uses Zod 4 for schema-based validation across the frontend and backend. React Hook Form integrates with Zod resolvers to validate task creation and editing, including task status, priority, and due dates. TypeScript provides additional compile-time checks to maintain code consistency and reliability.
 
-I migrated both applications to Zod 4, updated the React Hook Form resolvers and fixed validation for task status, priority and due date. I also removed an unsupported priority badge and an unused React import. The client build passed after all six TypeScript errors were resolved.
-
-The frontend dependency audit went from **32 reported findings to 0** during the upgrade. On the backend, I replaced `ts-node-dev` with `tsx` for development and role seeding.
+The backend uses `tsx` for TypeScript execution, development workflows, and database role seeding. Dependency management includes npm security audits and compatibility checks. The latest frontend audit reported **zero known vulnerabilities**, and the production build completed successfully.
 
 [Create task form](client/src/components/workspace/task/create-task-form.tsx) · [Edit task form](client/src/components/workspace/task/edit-task-form.tsx) · [Backend scripts](backend/package.json) · [Client packages](client/package.json)
 
@@ -167,7 +170,7 @@ These results were recorded during local development. Dependency audit results c
 | --- | --- | --- |
 | Database connection | Backend startup log | Connected to MongoDB Atlas |
 | Role initialization | Seed transaction log | All three roles committed |
-| Backend type check | `npx tsc --noEmit` in `backend` | Passed after the Mongoose migration |
+| Backend type check | `npx tsc --noEmit` in `backend` | Passed after the Mongoose migrationmigration |
 | Client type check | `npx tsc -b` in `client` | Passed |
 | Frontend build | `npm run build` in `client` | Passed with bundle-size and Zod annotation warnings |
 | Client dependencies | `npm audit` in `client` | Zero findings at the last recorded check |
